@@ -1,0 +1,2688 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FCS 노쇠중심스펙트럼 평가</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #dbeafe;
+            --success: #059669;
+            --success-light: #d1fae5;
+            --warning: #d97706;
+            --warning-light: #fef3c7;
+            --danger: #dc2626;
+            --danger-light: #fee2e2;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .progress-container {
+            background: var(--card);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .section-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .section-nav button {
+            flex: 1;
+            min-width: 60px;
+            padding: 0.5rem;
+            font-size: 0.75rem;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .section-nav button:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .section-nav button.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .section-nav button.completed {
+            background: var(--success-light);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .assessment-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .assessment-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .section-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .scoring-info {
+            background: var(--primary-light);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .question {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .question:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .question-number {
+            background: var(--primary);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .option input {
+            display: none;
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .option-radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            margin-right: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .option.selected .option-radio {
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+
+        .option.selected .option-radio::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .option-text {
+            font-size: 0.9rem;
+        }
+
+        .option-score {
+            margin-left: auto;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            padding: 0.6rem 0.8rem;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .checkbox-option:hover {
+            border-color: var(--primary);
+        }
+
+        .checkbox-option input {
+            display: none;
+        }
+
+        .checkbox-option.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .checkbox-box {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            margin-right: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .checkbox-option.selected .checkbox-box {
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+
+        .checkbox-option.selected .checkbox-box::after {
+            content: '✓';
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .input-group input {
+            width: 80px;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .input-group span {
+            color: var(--text-muted);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--success) 0%, #047857 100%);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* 기본정보 섹션 */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* 결과 섹션 */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-card {
+            background: var(--bg);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .result-score {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .result-status {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            display: inline-block;
+        }
+
+        .status-normal { background: var(--success-light); color: var(--success); }
+        .status-warning { background: var(--warning-light); color: var(--warning); }
+        .status-danger { background: var(--danger-light); color: var(--danger); }
+
+        /* 로딩 & 완료 */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            display: none;
+        }
+
+        .success-message.active {
+            display: block;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--success-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2.5rem;
+        }
+
+        /* 모바일 최적화 */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.25rem;
+            }
+
+            .card {
+                padding: 1rem;
+            }
+
+            .section-nav button {
+                font-size: 0.65rem;
+                padding: 0.4rem;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🏥 FCS 노쇠중심스펙트럼 평가</h1>
+        <p>BPS-FN Model 기반 종합 평가도구</p>
+    </header>
+
+    <div class="container">
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <p class="progress-text" id="progressText">0 / 11 섹션 완료</p>
+        </div>
+
+        <div class="section-nav" id="sectionNav">
+            <button onclick="goToSection(0)" class="active">기본정보</button>
+            <button onclick="goToSection(1)">K-FRAIL</button>
+            <button onclick="goToSection(2)">영양</button>
+            <button onclick="goToSection(3)">동반질환</button>
+            <button onclick="goToSection(4)">우울</button>
+            <button onclick="goToSection(5)">수면</button>
+            <button onclick="goToSection(6)">사회지원</button>
+            <button onclick="goToSection(7)">경제</button>
+            <button onclick="goToSection(8)">활동</button>
+            <button onclick="goToSection(9)">ADL</button>
+            <button onclick="goToSection(10)">IADL</button>
+            <button onclick="goToSection(11)">결과</button>
+        </div>
+
+        <!-- 섹션 0: 기본정보 -->
+        <div class="assessment-section active" data-section="0">
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="section-title">📋 기본 정보</h2>
+                    <p class="section-subtitle">응답자의 기본 정보를 입력해 주세요</p>
+                </div>
+                <div class="info-grid">
+                    <div class="form-group">
+                        <label>성명</label>
+                        <input type="text" id="name" placeholder="이름을 입력하세요">
+                    </div>
+                    <div class="form-group">
+                        <label>생년월일</label>
+                        <input type="date" id="birthdate">
+                    </div>
+                    <div class="form-group">
+                        <label>성별</label>
+                        <select id="gender">
+                            <option value="">선택하세요</option>
+                            <option value="남성">남성</option>
+                            <option value="여성">여성</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>연락처</label>
+                        <input type="tel" id="phone" placeholder="010-0000-0000">
+                    </div>
+                    <div class="form-group">
+                        <label>키 (cm)</label>
+                        <input type="number" id="height" placeholder="160">
+                    </div>
+                    <div class="form-group">
+                        <label>체중 (kg)</label>
+                        <input type="number" id="weight" placeholder="60">
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-primary" onclick="nextSection()">다음 →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 섹션 1: K-FRAIL -->
+        <div class="assessment-section" data-section="1">
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="section-title">1. K-FRAIL (한국형 노쇠 선별도구)</h2>
+                    <p class="section-subtitle">5문항 | 소요시간: 약 1분</p>
+                </div>
+                <div class="scoring-info">
+                    📊 채점: 0점(정상), 1-2점(전노쇠), 3-5점(노쇠)
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">F</span>
+                        <span>지난 4주 동안 피곤하다고 느낀 적이 얼마나 자주 있었습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'kfrail_f', 1)">
+                            <input type="radio" name="kfrail_f" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">항상 / 대부분</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'kfrail_f', 0)">
+                            <input type="radio" name="kfrail_f" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">가끔 / 거의 없음</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">R</span>
+                        <span>쉬지 않고 10개의 계단을 오르는 데 어려움이 있습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'kfrail_r', 1)">
+                            <input type="radio" name="kfrail_r" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'kfrail_r', 0)">
+                            <input type="radio" name="kfrail_r" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">A</span>
+                        <span>쉬지 않고 300m를 걷는 데 어려움이 있습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'kfrail_a', 1)">
+                            <input type="radio" name="kfrail_a" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'kfrail_a', 0)">
+                            <input type="radio" name="kfrail_a" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">I</span>
+                        <span>의사로부터 진단받은 질병이 5개 이상입니까?<br><small style="color: var(--text-muted)">(고혈압, 당뇨병, 암, 만성폐질환, 심근경색, 심부전, 협심증, 천식, 관절염, 뇌졸중, 신장질환)</small></span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'kfrail_i', 1)">
+                            <input type="radio" name="kfrail_i" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'kfrail_i', 0)">
+                            <input type="radio" name="kfrail_i" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">L</span>
+                        <span>지난 1년간 체중이 5% 이상 감소하였습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'kfrail_l', 1)">
+                            <input type="radio" name="kfrail_l" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'kfrail_l', 0)">
+                            <input type="radio" name="kfrail_l" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" onclick="prevSection()">← 이전</button>
+                    <button class="btn btn-primary" onclick="nextSection()">다음 →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 섹션 2: MNA-SF -->
+        <div class="assessment-section" data-section="2">
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="section-title">2. MNA-SF (간이영양평가)</h2>
+                    <p class="section-subtitle">6문항 | 소요시간: 약 3분</p>
+                </div>
+                <div class="scoring-info">
+                    📊 채점: 12-14점(정상), 8-11점(영양불량 위험), 0-7점(영양불량)
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">A</span>
+                        <span>지난 3개월간 식욕부진, 소화불량, 저작/연하 곤란으로 식사량이 줄었습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mna_a', 0)">
+                            <input type="radio" name="mna_a" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">심한 감소</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mna_a', 1)">
+                            <input type="radio" name="mna_a" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">중등도 감소</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mna_a', 2)">
+                            <input type="radio" name="mna_a" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">변화 없음</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">B</span>
+                        <span>지난 3개월간 체중 감소가 있었습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mna_b', 0)">
+                            <input type="radio" name="mna_b" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">3kg 이상 감소</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mna_b', 1)">
+                            <input type="radio" name="mna_b" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">모름</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mna_b', 2)">
+                            <input type="radio" name="mna_b" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">1-3kg 감소</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mna_b', 3)">
+                            <input type="radio" name="mna_b" value="3">
+                            <span class="option-radio"></span>
+                            <span class="option-text">변화 없음</span>
+                            <span class="option-score">3점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">C</span>
+                        <span>거동 상태는 어떠합니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mna_c', 0)">
+                            <input type="radio" name="mna_c" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">침상/휠체어 의존</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mna_c', 1)">
+                            <input type="radio" name="mna_c" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">침상에서 일어날 수 있으나 외출 못함</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mna_c', 2)">
+                            <input type="radio" name="mna_c" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">외출 가능</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">D</span>
+                        <span>지난 3개월간 정신적 스트레스나 급성 질환을 앓은 적이 있습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mna_d', 0)">
+                            <input type="radio" name="mna_d" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mna_d', 2)">
+                            <input type="radio" name="mna_d" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">E</span>
+                        <span>신경정신과적 문제가 있습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mna_e', 0)">
+                            <input type="radio" name="mna_e" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">심한 치매/우울</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mna_e', 1)">
+                            <input type="radio" name="mna_e" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">경한 치매</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mna_e', 2)">
+                            <input type="radio" name="mna_e" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">없음</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">F</span>
+                        <span>체질량지수(BMI)는 어떻습니까?<br><small style="color: var(--text-muted)">BMI = 체중(kg) ÷ 신장(m)² | 자동 계산됩니다</small></span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mna_f', 0)">
+                            <input type="radio" name="mna_f" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">BMI 19 미만</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mna_f', 1)">
+                            <input type="radio" name="mna_f" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">BMI 19-21</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mna_f', 2)">
+                            <input type="radio" name="mna_f" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">BMI 21-23</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mna_f', 3)">
+                            <input type="radio" name="mna_f" value="3">
+                            <span class="option-radio"></span>
+                            <span class="option-text">BMI 23 이상</span>
+                            <span class="option-score">3점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" onclick="prevSection()">← 이전</button>
+                    <button class="btn btn-primary" onclick="nextSection()">다음 →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 섹션 3: CCI -->
+        <div class="assessment-section" data-section="3">
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="section-title">3. CCI (찰슨동반질환지수)</h2>
+                    <p class="section-subtitle">17개 질환 | 소요시간: 약 1분</p>
+                </div>
+                <div class="scoring-info">
+                    📊 해당하는 질환을 모두 선택하세요. 점수가 높을수록 동반질환 부담이 높습니다.
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">1</span>
+                        <span><strong>1점 질환</strong> - 해당하는 것을 모두 선택하세요</span>
+                    </div>
+                    <div class="checkbox-group">
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_mi')">
+                            <input type="checkbox" name="cci_mi" value="1">
+                            <span class="checkbox-box"></span>
+                            <span>심근경색</span>
+                        </label>
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_chf')">
+                            <input type="checkbox" name="cci_chf" value="1">
+                            <span class="checkbox-box"></span>
+                            <span>울혈성심부전</span>
+                        </label>
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_pvd')">
+                            <input type="checkbox" name="cci_pvd" value="1">
+                            <span class="checkbox-box"></span>
+                            <span>말초혈관질환</span>
+                        </label>
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_cvd')">
+                            <input type="checkbox" name="cci_cvd" value="1">
+                            <span class="checkbox-box"></span>
+                            <span>뇌혈관질환</span>
+                        </label>
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_dementia')">
+                            <input type="checkbox" name="cci_dementia" value="1">
+                            <span class="checkbox-box"></span>
+                            <span>치매</span>
+                        </label>
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_copd')">
+                            <input type="checkbox" name="cci_copd" value="1">
+                            <span class="checkbox-box"></span>
+                            <span>만성폐질환</span>
+                        </label>
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_ctd')">
+                            <input type="checkbox" name="cci_ctd" value="1">
+                            <span class="checkbox-box"></span>
+                            <span>결합조직질환</span>
+                        </label>
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_pud')">
+                            <input type="checkbox" name="cci_pud" value="1">
+                            <span class="checkbox-box"></span>
+                            <span>소화성궤양</span>
+                        </label>
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_mld')">
+                            <input type="checkbox" name="cci_mld" value="1">
+                            <span class="checkbox-box"></span>
+                            <span>경증간질환</span>
+                        </label>
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_dm')">
+                            <input type="checkbox" name="cci_dm" value="1">
+                            <span class="checkbox-box"></span>
+                            <span>당뇨병(합병증 없음)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">2</span>
+                        <span><strong>2점 질환</strong> - 해당하는 것을 모두 선택하세요</span>
+                    </div>
+                    <div class="checkbox-group">
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_hemi')">
+                            <input type="checkbox" name="cci_hemi" value="2">
+                            <span class="checkbox-box"></span>
+                            <span>편마비</span>
+                        </label>
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_renal')">
+                            <input type="checkbox" name="cci_renal" value="2">
+                            <span class="checkbox-box"></span>
+                            <span>중등도-중증 신장질환</span>
+                        </label>
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_dmc')">
+                            <input type="checkbox" name="cci_dmc" value="2">
+                            <span class="checkbox-box"></span>
+                            <span>당뇨병(합병증 동반)</span>
+                        </label>
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_cancer')">
+                            <input type="checkbox" name="cci_cancer" value="2">
+                            <span class="checkbox-box"></span>
+                            <span>악성종양</span>
+                        </label>
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_leukemia')">
+                            <input type="checkbox" name="cci_leukemia" value="2">
+                            <span class="checkbox-box"></span>
+                            <span>백혈병</span>
+                        </label>
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_lymphoma')">
+                            <input type="checkbox" name="cci_lymphoma" value="2">
+                            <span class="checkbox-box"></span>
+                            <span>림프종</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">3</span>
+                        <span><strong>3점 질환</strong></span>
+                    </div>
+                    <div class="checkbox-group">
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_sld')">
+                            <input type="checkbox" name="cci_sld" value="3">
+                            <span class="checkbox-box"></span>
+                            <span>중등도-중증 간질환</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">6</span>
+                        <span><strong>6점 질환</strong></span>
+                    </div>
+                    <div class="checkbox-group">
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_meta')">
+                            <input type="checkbox" name="cci_meta" value="6">
+                            <span class="checkbox-box"></span>
+                            <span>전이성 고형암</span>
+                        </label>
+                        <label class="checkbox-option" onclick="toggleCheckbox(this, 'cci_aids')">
+                            <input type="checkbox" name="cci_aids" value="6">
+                            <span class="checkbox-box"></span>
+                            <span>AIDS</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" onclick="prevSection()">← 이전</button>
+                    <button class="btn btn-primary" onclick="nextSection()">다음 →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 섹션 4: GDS-SF -->
+        <div class="assessment-section" data-section="4">
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="section-title">4. GDS-SF (노인우울척도 단축형)</h2>
+                    <p class="section-subtitle">15문항 | 소요시간: 약 5-7분</p>
+                </div>
+                <div class="scoring-info">
+                    📊 채점: 0-4점(정상), 5-9점(경증우울), 10-15점(중등도-중증우울)<br>
+                    <strong>지난 1주일 동안</strong>을 기준으로 응답해 주세요.
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">1</span>
+                        <span>현재 생활에 대체적으로 만족하십니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'gds_1', 0)">
+                            <input type="radio" name="gds_1" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'gds_1', 1)">
+                            <input type="radio" name="gds_1" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">2</span>
+                        <span>요즈음 들어 활동량이나 의욕이 많이 떨어지셨습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'gds_2', 1)">
+                            <input type="radio" name="gds_2" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'gds_2', 0)">
+                            <input type="radio" name="gds_2" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">3</span>
+                        <span>자신이 헛되이 살고 있다고 느끼십니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'gds_3', 1)">
+                            <input type="radio" name="gds_3" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'gds_3', 0)">
+                            <input type="radio" name="gds_3" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">4</span>
+                        <span>생활이 지루하게 느껴질 때가 많습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'gds_4', 1)">
+                            <input type="radio" name="gds_4" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'gds_4', 0)">
+                            <input type="radio" name="gds_4" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">5</span>
+                        <span>평소에 기분은 상쾌한 편이십니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'gds_5', 0)">
+                            <input type="radio" name="gds_5" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'gds_5', 1)">
+                            <input type="radio" name="gds_5" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">6</span>
+                        <span>자신에게 불길한 일이 닥칠 것 같아 불안하십니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'gds_6', 1)">
+                            <input type="radio" name="gds_6" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'gds_6', 0)">
+                            <input type="radio" name="gds_6" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">7</span>
+                        <span>대체로 마음이 즐거운 편이십니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'gds_7', 0)">
+                            <input type="radio" name="gds_7" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'gds_7', 1)">
+                            <input type="radio" name="gds_7" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">8</span>
+                        <span>절망적이라는 느낌이 자주 드십니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'gds_8', 1)">
+                            <input type="radio" name="gds_8" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'gds_8', 0)">
+                            <input type="radio" name="gds_8" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">9</span>
+                        <span>바깥에 나가기가 싫고 집에만 있고 싶습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'gds_9', 1)">
+                            <input type="radio" name="gds_9" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'gds_9', 0)">
+                            <input type="radio" name="gds_9" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">10</span>
+                        <span>비슷한 나이의 다른 노인들보다 기억력이 더 나쁘다고 느끼십니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'gds_10', 1)">
+                            <input type="radio" name="gds_10" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'gds_10', 0)">
+                            <input type="radio" name="gds_10" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">11</span>
+                        <span>현재 살아있다는 것이 즐겁게 생각되십니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'gds_11', 0)">
+                            <input type="radio" name="gds_11" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'gds_11', 1)">
+                            <input type="radio" name="gds_11" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">12</span>
+                        <span>지금의 내 자신이 아무 쓸모없는 사람이라고 느끼십니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'gds_12', 1)">
+                            <input type="radio" name="gds_12" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'gds_12', 0)">
+                            <input type="radio" name="gds_12" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">13</span>
+                        <span>기력이 좋은 편이십니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'gds_13', 0)">
+                            <input type="radio" name="gds_13" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'gds_13', 1)">
+                            <input type="radio" name="gds_13" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">14</span>
+                        <span>지금 자신의 처지가 아무런 희망도 없다고 느끼십니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'gds_14', 1)">
+                            <input type="radio" name="gds_14" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'gds_14', 0)">
+                            <input type="radio" name="gds_14" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">15</span>
+                        <span>자신이 다른 사람들의 처지보다 더 못하다고 생각하십니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'gds_15', 1)">
+                            <input type="radio" name="gds_15" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">예</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'gds_15', 0)">
+                            <input type="radio" name="gds_15" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">아니오</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" onclick="prevSection()">← 이전</button>
+                    <button class="btn btn-primary" onclick="nextSection()">다음 →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 섹션 5: 수면 -->
+        <div class="assessment-section" data-section="5">
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="section-title">5. 수면의 질 평가</h2>
+                    <p class="section-subtitle">2문항 | 소요시간: 약 1분</p>
+                </div>
+                <div class="scoring-info">
+                    📊 PSQI 참고 개발 | 지난 1개월 동안을 기준으로 응답해 주세요.
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">1</span>
+                        <span>지난 1개월 동안 본인의 전반적인 수면의 질을 어떻게 평가하시겠습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'sleep_1', 0)">
+                            <input type="radio" name="sleep_1" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">매우 좋음</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'sleep_1', 1)">
+                            <input type="radio" name="sleep_1" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">대체로 좋음</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'sleep_1', 2)">
+                            <input type="radio" name="sleep_1" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">대체로 나쁨</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'sleep_1', 3)">
+                            <input type="radio" name="sleep_1" value="3">
+                            <span class="option-radio"></span>
+                            <span class="option-text">매우 나쁨</span>
+                            <span class="option-score">3점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">2</span>
+                        <span>지난 1개월 동안 하루 밤에 실제로 주무신 시간은 평균 몇 시간입니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'sleep_2', 0)">
+                            <input type="radio" name="sleep_2" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">7시간 이상</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'sleep_2', 1)">
+                            <input type="radio" name="sleep_2" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">6-7시간</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'sleep_2', 2)">
+                            <input type="radio" name="sleep_2" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">5-6시간</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'sleep_2', 3)">
+                            <input type="radio" name="sleep_2" value="3">
+                            <span class="option-radio"></span>
+                            <span class="option-text">5시간 미만</span>
+                            <span class="option-score">3점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" onclick="prevSection()">← 이전</button>
+                    <button class="btn btn-primary" onclick="nextSection()">다음 →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 섹션 6: 사회적 지원망 -->
+        <div class="assessment-section" data-section="6">
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="section-title">6. 사회적 지원망 평가 (LSNS-6 축약형)</h2>
+                    <p class="section-subtitle">3문항 (가족 영역) | 소요시간: 약 1분</p>
+                </div>
+                <div class="scoring-info">
+                    📊 채점: 각 문항 0-5점, 총점 0-15점 (점수가 낮을수록 사회적 고립 위험)
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">1</span>
+                        <span>적어도 한 달에 한 번 이상 만나거나 연락하는 가족/친척이 몇 명입니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'lsns_1', 0)">
+                            <input type="radio" name="lsns_1" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">없음</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'lsns_1', 1)">
+                            <input type="radio" name="lsns_1" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">1명</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'lsns_1', 2)">
+                            <input type="radio" name="lsns_1" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">2명</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'lsns_1', 3)">
+                            <input type="radio" name="lsns_1" value="3">
+                            <span class="option-radio"></span>
+                            <span class="option-text">3-4명</span>
+                            <span class="option-score">3점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'lsns_1', 4)">
+                            <input type="radio" name="lsns_1" value="4">
+                            <span class="option-radio"></span>
+                            <span class="option-text">5-8명</span>
+                            <span class="option-score">4점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'lsns_1', 5)">
+                            <input type="radio" name="lsns_1" value="5">
+                            <span class="option-radio"></span>
+                            <span class="option-text">9명 이상</span>
+                            <span class="option-score">5점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">2</span>
+                        <span>사적인 이야기를 편하게 나눌 수 있는 가족/친척이 몇 명입니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'lsns_2', 0)">
+                            <input type="radio" name="lsns_2" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">없음</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'lsns_2', 1)">
+                            <input type="radio" name="lsns_2" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">1명</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'lsns_2', 2)">
+                            <input type="radio" name="lsns_2" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">2명</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'lsns_2', 3)">
+                            <input type="radio" name="lsns_2" value="3">
+                            <span class="option-radio"></span>
+                            <span class="option-text">3-4명</span>
+                            <span class="option-score">3점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'lsns_2', 4)">
+                            <input type="radio" name="lsns_2" value="4">
+                            <span class="option-radio"></span>
+                            <span class="option-text">5-8명</span>
+                            <span class="option-score">4점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'lsns_2', 5)">
+                            <input type="radio" name="lsns_2" value="5">
+                            <span class="option-radio"></span>
+                            <span class="option-text">9명 이상</span>
+                            <span class="option-score">5점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">3</span>
+                        <span>도움이 필요할 때 연락할 수 있는 가족/친척이 몇 명입니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'lsns_3', 0)">
+                            <input type="radio" name="lsns_3" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">없음</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'lsns_3', 1)">
+                            <input type="radio" name="lsns_3" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">1명</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'lsns_3', 2)">
+                            <input type="radio" name="lsns_3" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">2명</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'lsns_3', 3)">
+                            <input type="radio" name="lsns_3" value="3">
+                            <span class="option-radio"></span>
+                            <span class="option-text">3-4명</span>
+                            <span class="option-score">3점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'lsns_3', 4)">
+                            <input type="radio" name="lsns_3" value="4">
+                            <span class="option-radio"></span>
+                            <span class="option-text">5-8명</span>
+                            <span class="option-score">4점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'lsns_3', 5)">
+                            <input type="radio" name="lsns_3" value="5">
+                            <span class="option-radio"></span>
+                            <span class="option-text">9명 이상</span>
+                            <span class="option-score">5점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" onclick="prevSection()">← 이전</button>
+                    <button class="btn btn-primary" onclick="nextSection()">다음 →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 섹션 7: 경제적 상태 -->
+        <div class="assessment-section" data-section="7">
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="section-title">7. 경제적 상태 평가</h2>
+                    <p class="section-subtitle">2문항 | 소요시간: 약 1분</p>
+                </div>
+                <div class="scoring-info">
+                    📊 HRS Financial Strain, Pearlin Scale 참고 개발
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">1</span>
+                        <span>지난 1년간 의료비 지출이 경제적으로 얼마나 부담이 되었습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'econ_1', 0)">
+                            <input type="radio" name="econ_1" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">전혀 부담 안됨</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'econ_1', 1)">
+                            <input type="radio" name="econ_1" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">약간 부담</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'econ_1', 2)">
+                            <input type="radio" name="econ_1" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">상당히 부담</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'econ_1', 3)">
+                            <input type="radio" name="econ_1" value="3">
+                            <span class="option-radio"></span>
+                            <span class="option-text">매우 부담</span>
+                            <span class="option-score">3점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">2</span>
+                        <span>월말에 생활비가 어떻습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'econ_2', 0)">
+                            <input type="radio" name="econ_2" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">여유 있음</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'econ_2', 1)">
+                            <input type="radio" name="econ_2" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">겨우 맞춤</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'econ_2', 2)">
+                            <input type="radio" name="econ_2" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">부족함</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" onclick="prevSection()">← 이전</button>
+                    <button class="btn btn-primary" onclick="nextSection()">다음 →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 섹션 8: 활동 참여 -->
+        <div class="assessment-section" data-section="8">
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="section-title">8. 활동 참여 평가</h2>
+                    <p class="section-subtitle">3문항 | 소요시간: 약 1분</p>
+                </div>
+                <div class="scoring-info">
+                    📊 ACPQ, WHO-SAGE Social Engagement 참고 개발
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">1</span>
+                        <span>지역사회 모임이나 행사(경로당, 복지관 프로그램 등)에 얼마나 자주 참여하십니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'activity_1', 0)">
+                            <input type="radio" name="activity_1" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">전혀 안함</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'activity_1', 1)">
+                            <input type="radio" name="activity_1" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">월 1-2회</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'activity_1', 2)">
+                            <input type="radio" name="activity_1" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">주 1-2회</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'activity_1', 3)">
+                            <input type="radio" name="activity_1" value="3">
+                            <span class="option-radio"></span>
+                            <span class="option-text">주 3회 이상</span>
+                            <span class="option-score">3점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">2</span>
+                        <span>취미활동이나 동호회(운동, 노래, 바둑 등)에 참여하고 계십니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'activity_2', 0)">
+                            <input type="radio" name="activity_2" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">전혀 안함</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'activity_2', 1)">
+                            <input type="radio" name="activity_2" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">가끔</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'activity_2', 2)">
+                            <input type="radio" name="activity_2" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">정기적으로</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">3</span>
+                        <span>자원봉사나 타인을 돕는 활동에 참여하십니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'activity_3', 0)">
+                            <input type="radio" name="activity_3" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">전혀 안함</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'activity_3', 1)">
+                            <input type="radio" name="activity_3" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">가끔</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'activity_3', 2)">
+                            <input type="radio" name="activity_3" value="2">
+                            <span class="option-radio"></span>
+                            <span class="option-text">정기적으로</span>
+                            <span class="option-score">2점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" onclick="prevSection()">← 이전</button>
+                    <button class="btn btn-primary" onclick="nextSection()">다음 →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 섹션 9: MBI (ADL) -->
+        <div class="assessment-section" data-section="9">
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="section-title">9. Modified Barthel Index (수정 바델지수)</h2>
+                    <p class="section-subtitle">일상생활활동(ADL) 평가 | 10문항 | 소요시간: 약 5분</p>
+                </div>
+                <div class="scoring-info">
+                    📊 총점 100점 만점<br>
+                    0-24: 완전의존 | 25-49: 중증의존 | 50-74: 중등도의존 | 75-90: 경도의존 | 91-99: 최소의존 | 100: 자립
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">1</span>
+                        <span>개인위생 (세수, 양치, 머리빗기 등)</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mbi_1', 5)">
+                            <input type="radio" name="mbi_1" value="5">
+                            <span class="option-radio"></span>
+                            <span class="option-text">독립</span>
+                            <span class="option-score">5점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_1', 0)">
+                            <input type="radio" name="mbi_1" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">도움 필요</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">2</span>
+                        <span>목욕하기</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mbi_2', 5)">
+                            <input type="radio" name="mbi_2" value="5">
+                            <span class="option-radio"></span>
+                            <span class="option-text">독립</span>
+                            <span class="option-score">5점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_2', 0)">
+                            <input type="radio" name="mbi_2" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">도움 필요</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">3</span>
+                        <span>식사하기</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mbi_3', 10)">
+                            <input type="radio" name="mbi_3" value="10">
+                            <span class="option-radio"></span>
+                            <span class="option-text">독립</span>
+                            <span class="option-score">10점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_3', 5)">
+                            <input type="radio" name="mbi_3" value="5">
+                            <span class="option-radio"></span>
+                            <span class="option-text">약간의 도움</span>
+                            <span class="option-score">5점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_3', 0)">
+                            <input type="radio" name="mbi_3" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">완전 의존</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">4</span>
+                        <span>용변처리</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mbi_4', 10)">
+                            <input type="radio" name="mbi_4" value="10">
+                            <span class="option-radio"></span>
+                            <span class="option-text">독립</span>
+                            <span class="option-score">10점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_4', 5)">
+                            <input type="radio" name="mbi_4" value="5">
+                            <span class="option-radio"></span>
+                            <span class="option-text">약간의 도움</span>
+                            <span class="option-score">5점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_4', 0)">
+                            <input type="radio" name="mbi_4" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">완전 의존</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">5</span>
+                        <span>계단 오르기</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mbi_5', 10)">
+                            <input type="radio" name="mbi_5" value="10">
+                            <span class="option-radio"></span>
+                            <span class="option-text">독립</span>
+                            <span class="option-score">10점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_5', 5)">
+                            <input type="radio" name="mbi_5" value="5">
+                            <span class="option-radio"></span>
+                            <span class="option-text">약간의 도움</span>
+                            <span class="option-score">5점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_5', 0)">
+                            <input type="radio" name="mbi_5" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">불가능</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">6</span>
+                        <span>옷입기</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mbi_6', 10)">
+                            <input type="radio" name="mbi_6" value="10">
+                            <span class="option-radio"></span>
+                            <span class="option-text">독립</span>
+                            <span class="option-score">10점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_6', 5)">
+                            <input type="radio" name="mbi_6" value="5">
+                            <span class="option-radio"></span>
+                            <span class="option-text">약간의 도움</span>
+                            <span class="option-score">5점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_6', 0)">
+                            <input type="radio" name="mbi_6" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">완전 의존</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">7</span>
+                        <span>대변 조절</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mbi_7', 10)">
+                            <input type="radio" name="mbi_7" value="10">
+                            <span class="option-radio"></span>
+                            <span class="option-text">완전 조절</span>
+                            <span class="option-score">10점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_7', 5)">
+                            <input type="radio" name="mbi_7" value="5">
+                            <span class="option-radio"></span>
+                            <span class="option-text">가끔 실수</span>
+                            <span class="option-score">5점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_7', 0)">
+                            <input type="radio" name="mbi_7" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">조절 불가</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">8</span>
+                        <span>소변 조절</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mbi_8', 10)">
+                            <input type="radio" name="mbi_8" value="10">
+                            <span class="option-radio"></span>
+                            <span class="option-text">완전 조절</span>
+                            <span class="option-score">10점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_8', 5)">
+                            <input type="radio" name="mbi_8" value="5">
+                            <span class="option-radio"></span>
+                            <span class="option-text">가끔 실수</span>
+                            <span class="option-score">5점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_8', 0)">
+                            <input type="radio" name="mbi_8" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">조절 불가</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">9</span>
+                        <span>보행 또는 휠체어</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mbi_9', 15)">
+                            <input type="radio" name="mbi_9" value="15">
+                            <span class="option-radio"></span>
+                            <span class="option-text">50m 독립 보행</span>
+                            <span class="option-score">15점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_9', 10)">
+                            <input type="radio" name="mbi_9" value="10">
+                            <span class="option-radio"></span>
+                            <span class="option-text">50m 최소 도움</span>
+                            <span class="option-score">10점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_9', 5)">
+                            <input type="radio" name="mbi_9" value="5">
+                            <span class="option-radio"></span>
+                            <span class="option-text">휠체어 독립</span>
+                            <span class="option-score">5점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_9', 0)">
+                            <input type="radio" name="mbi_9" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">불가능</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">10</span>
+                        <span>의자/침대 이동</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'mbi_10', 15)">
+                            <input type="radio" name="mbi_10" value="15">
+                            <span class="option-radio"></span>
+                            <span class="option-text">독립</span>
+                            <span class="option-score">15점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_10', 10)">
+                            <input type="radio" name="mbi_10" value="10">
+                            <span class="option-radio"></span>
+                            <span class="option-text">최소 도움</span>
+                            <span class="option-score">10점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_10', 5)">
+                            <input type="radio" name="mbi_10" value="5">
+                            <span class="option-radio"></span>
+                            <span class="option-text">앉기 가능</span>
+                            <span class="option-score">5점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'mbi_10', 0)">
+                            <input type="radio" name="mbi_10" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">불가능</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" onclick="prevSection()">← 이전</button>
+                    <button class="btn btn-primary" onclick="nextSection()">다음 →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 섹션 10: IADL -->
+        <div class="assessment-section" data-section="10">
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="section-title">10. Lawton & Brody IADL (도구적 일상생활활동)</h2>
+                    <p class="section-subtitle">8문항 | 소요시간: 약 5분</p>
+                </div>
+                <div class="scoring-info">
+                    📊 각 항목 0-1점 | 점수가 높을수록 독립적<br>
+                    * 표시 항목은 전통적으로 여성에게만 적용 (남성: 5항목 기준)
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">1</span>
+                        <span>전화 사용: 혼자서 전화번호를 찾아 전화를 걸 수 있습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'iadl_1', 1)">
+                            <input type="radio" name="iadl_1" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">독립 (혼자서 가능)</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'iadl_1', 0)">
+                            <input type="radio" name="iadl_1" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">의존 (도움 필요)</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">2</span>
+                        <span>물건 사기: 혼자서 필요한 물건을 사러 갈 수 있습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'iadl_2', 1)">
+                            <input type="radio" name="iadl_2" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">독립 (혼자서 가능)</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'iadl_2', 0)">
+                            <input type="radio" name="iadl_2" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">의존 (도움 필요)</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">3</span>
+                        <span>음식 준비*: 혼자서 음식을 준비하고 차려낼 수 있습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'iadl_3', 1)">
+                            <input type="radio" name="iadl_3" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">독립 (혼자서 가능)</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'iadl_3', 0)">
+                            <input type="radio" name="iadl_3" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">의존 (도움 필요)</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">4</span>
+                        <span>집안일*: 혼자서 청소, 설거지 등 집안일을 할 수 있습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'iadl_4', 1)">
+                            <input type="radio" name="iadl_4" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">독립 (혼자서 가능)</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'iadl_4', 0)">
+                            <input type="radio" name="iadl_4" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">의존 (도움 필요)</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">5</span>
+                        <span>빨래하기*: 혼자서 세탁을 할 수 있습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'iadl_5', 1)">
+                            <input type="radio" name="iadl_5" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">독립 (혼자서 가능)</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'iadl_5', 0)">
+                            <input type="radio" name="iadl_5" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">의존 (도움 필요)</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">6</span>
+                        <span>교통수단 이용: 대중교통이나 자가용을 이용하여 외출할 수 있습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'iadl_6', 1)">
+                            <input type="radio" name="iadl_6" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">독립 (혼자서 가능)</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'iadl_6', 0)">
+                            <input type="radio" name="iadl_6" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">의존 (도움 필요)</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">7</span>
+                        <span>약 복용: 정해진 시간에 정확한 용량의 약을 복용할 수 있습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'iadl_7', 1)">
+                            <input type="radio" name="iadl_7" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">독립 (혼자서 가능)</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'iadl_7', 0)">
+                            <input type="radio" name="iadl_7" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">의존 (도움 필요)</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-text">
+                        <span class="question-number">8</span>
+                        <span>돈 관리: 혼자서 돈을 관리하고 지불할 수 있습니까?</span>
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(this, 'iadl_8', 1)">
+                            <input type="radio" name="iadl_8" value="1">
+                            <span class="option-radio"></span>
+                            <span class="option-text">독립 (혼자서 가능)</span>
+                            <span class="option-score">1점</span>
+                        </label>
+                        <label class="option" onclick="selectOption(this, 'iadl_8', 0)">
+                            <input type="radio" name="iadl_8" value="0">
+                            <span class="option-radio"></span>
+                            <span class="option-text">의존 (도움 필요)</span>
+                            <span class="option-score">0점</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" onclick="prevSection()">← 이전</button>
+                    <button class="btn btn-primary" onclick="nextSection()">결과 확인 →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 섹션 11: 결과 -->
+        <div class="assessment-section" data-section="11">
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="section-title">📊 평가 결과 요약</h2>
+                    <p class="section-subtitle">모든 평가가 완료되었습니다</p>
+                </div>
+
+                <div class="results-grid" id="resultsGrid">
+                    <!-- 결과가 동적으로 삽입됩니다 -->
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" onclick="prevSection()">← 수정하기</button>
+                    <button class="btn btn-submit" onclick="submitData()">📤 제출하기</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 완료 메시지 -->
+        <div class="card success-message" id="successMessage">
+            <div class="success-icon">✅</div>
+            <h2 style="text-align: center; margin-bottom: 1rem;">제출 완료!</h2>
+            <p style="text-align: center; color: var(--text-muted);">
+                응답이 성공적으로 저장되었습니다.<br>
+                감사합니다.
+            </p>
+            <div class="nav-buttons" style="margin-top: 2rem;">
+                <button class="btn btn-primary" onclick="location.reload()">새 평가 시작</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 로딩 오버레이 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p>데이터를 제출 중입니다...</p>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // 구글 시트 설정 - 아래 URL을 본인의 웹앱 URL로 변경하세요
+        // ========================================
+        const GOOGLE_SCRIPT_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
+        
+        // 상태 관리
+        let currentSection = 0;
+        const totalSections = 12;
+        const responses = {};
+
+        // 옵션 선택
+        function selectOption(element, name, value) {
+            // 같은 그룹의 모든 옵션에서 selected 제거
+            const options = element.parentElement.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // 선택된 옵션에 selected 추가
+            element.classList.add('selected');
+            element.querySelector('input').checked = true;
+            
+            // 응답 저장
+            responses[name] = value;
+            
+            updateProgress();
+        }
+
+        // 체크박스 토글
+        function toggleCheckbox(element, name) {
+            element.classList.toggle('selected');
+            const checkbox = element.querySelector('input');
+            checkbox.checked = !checkbox.checked;
+            
+            if (checkbox.checked) {
+                responses[name] = parseInt(checkbox.value);
+            } else {
+                delete responses[name];
+            }
+            
+            updateProgress();
+        }
+
+        // 섹션 이동
+        function goToSection(index) {
+            // 현재 섹션 숨기기
+            document.querySelectorAll('.assessment-section').forEach(s => s.classList.remove('active'));
+            
+            // 새 섹션 보이기
+            const newSection = document.querySelector(`[data-section="${index}"]`);
+            if (newSection) {
+                newSection.classList.add('active');
+                currentSection = index;
+                
+                // 결과 섹션이면 결과 계산
+                if (index === 11) {
+                    calculateResults();
+                }
+            }
+            
+            // 네비게이션 버튼 업데이트
+            updateNavButtons();
+            
+            // 스크롤 위로
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextSection() {
+            if (currentSection < totalSections - 1) {
+                goToSection(currentSection + 1);
+            }
+        }
+
+        function prevSection() {
+            if (currentSection > 0) {
+                goToSection(currentSection - 1);
+            }
+        }
+
+        // 네비게이션 버튼 업데이트
+        function updateNavButtons() {
+            const buttons = document.querySelectorAll('.section-nav button');
+            buttons.forEach((btn, i) => {
+                btn.classList.remove('active');
+                if (i === currentSection) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // 진행률 업데이트
+        function updateProgress() {
+            // 각 섹션별 완료 여부 체크
+            const sectionQuestions = {
+                1: ['kfrail_f', 'kfrail_r', 'kfrail_a', 'kfrail_i', 'kfrail_l'],
+                2: ['mna_a', 'mna_b', 'mna_c', 'mna_d', 'mna_e', 'mna_f'],
+                4: ['gds_1', 'gds_2', 'gds_3', 'gds_4', 'gds_5', 'gds_6', 'gds_7', 'gds_8', 'gds_9', 'gds_10', 'gds_11', 'gds_12', 'gds_13', 'gds_14', 'gds_15'],
+                5: ['sleep_1', 'sleep_2'],
+                6: ['lsns_1', 'lsns_2', 'lsns_3'],
+                7: ['econ_1', 'econ_2'],
+                8: ['activity_1', 'activity_2', 'activity_3'],
+                9: ['mbi_1', 'mbi_2', 'mbi_3', 'mbi_4', 'mbi_5', 'mbi_6', 'mbi_7', 'mbi_8', 'mbi_9', 'mbi_10'],
+                10: ['iadl_1', 'iadl_2', 'iadl_3', 'iadl_4', 'iadl_5', 'iadl_6', 'iadl_7', 'iadl_8']
+            };
+
+            let completedSections = 0;
+            const buttons = document.querySelectorAll('.section-nav button');
+
+            // 기본정보 체크
+            const basicComplete = document.getElementById('name').value && 
+                                  document.getElementById('birthdate').value &&
+                                  document.getElementById('gender').value;
+            if (basicComplete) {
+                completedSections++;
+                buttons[0].classList.add('completed');
+            } else {
+                buttons[0].classList.remove('completed');
+            }
+
+            // 각 섹션 체크
+            Object.keys(sectionQuestions).forEach(sectionNum => {
+                const questions = sectionQuestions[sectionNum];
+                const answered = questions.filter(q => responses[q] !== undefined).length;
+                const btnIndex = parseInt(sectionNum);
+                
+                if (answered === questions.length) {
+                    completedSections++;
+                    buttons[btnIndex].classList.add('completed');
+                } else {
+                    buttons[btnIndex].classList.remove('completed');
+                }
+            });
+
+            // CCI는 체크박스라서 별도 처리 (최소 0개 선택 가능)
+            completedSections++; // CCI는 선택 안해도 완료로 처리
+            buttons[3].classList.add('completed');
+
+            const progress = Math.round((completedSections / 11) * 100);
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `${completedSections} / 11 섹션 완료`;
+        }
+
+        // 결과 계산
+        function calculateResults() {
+            const results = [];
+
+            // K-FRAIL
+            const kfrailScore = (responses.kfrail_f || 0) + (responses.kfrail_r || 0) + 
+                               (responses.kfrail_a || 0) + (responses.kfrail_i || 0) + 
+                               (responses.kfrail_l || 0);
+            let kfrailStatus = '정상';
+            let kfrailClass = 'status-normal';
+            if (kfrailScore >= 3) { kfrailStatus = '노쇠'; kfrailClass = 'status-danger'; }
+            else if (kfrailScore >= 1) { kfrailStatus = '전노쇠'; kfrailClass = 'status-warning'; }
+            results.push({ label: 'K-FRAIL', score: `${kfrailScore}/5`, status: kfrailStatus, class: kfrailClass });
+
+            // MNA-SF
+            const mnaScore = (responses.mna_a || 0) + (responses.mna_b || 0) + 
+                            (responses.mna_c || 0) + (responses.mna_d || 0) + 
+                            (responses.mna_e || 0) + (responses.mna_f || 0);
+            let mnaStatus = '영양불량';
+            let mnaClass = 'status-danger';
+            if (mnaScore >= 12) { mnaStatus = '정상'; mnaClass = 'status-normal'; }
+            else if (mnaScore >= 8) { mnaStatus = '위험'; mnaClass = 'status-warning'; }
+            results.push({ label: 'MNA-SF', score: `${mnaScore}/14`, status: mnaStatus, class: mnaClass });
+
+            // CCI
+            let cciScore = 0;
+            const cciItems = ['cci_mi', 'cci_chf', 'cci_pvd', 'cci_cvd', 'cci_dementia', 'cci_copd', 
+                             'cci_ctd', 'cci_pud', 'cci_mld', 'cci_dm', 'cci_hemi', 'cci_renal', 
+                             'cci_dmc', 'cci_cancer', 'cci_leukemia', 'cci_lymphoma', 'cci_sld', 
+                             'cci_meta', 'cci_aids'];
+            cciItems.forEach(item => { if (responses[item]) cciScore += responses[item]; });
+            let cciStatus = '낮음';
+            let cciClass = 'status-normal';
+            if (cciScore >= 5) { cciStatus = '높음'; cciClass = 'status-danger'; }
+            else if (cciScore >= 2) { cciStatus = '중등도'; cciClass = 'status-warning'; }
+            results.push({ label: 'CCI', score: `${cciScore}점`, status: cciStatus, class: cciClass });
+
+            // GDS-SF
+            let gdsScore = 0;
+            for (let i = 1; i <= 15; i++) {
+                gdsScore += (responses[`gds_${i}`] || 0);
+            }
+            let gdsStatus = '정상';
+            let gdsClass = 'status-normal';
+            if (gdsScore >= 10) { gdsStatus = '중등도-중증'; gdsClass = 'status-danger'; }
+            else if (gdsScore >= 5) { gdsStatus = '경증'; gdsClass = 'status-warning'; }
+            results.push({ label: 'GDS-SF', score: `${gdsScore}/15`, status: gdsStatus, class: gdsClass });
+
+            // 수면
+            const sleepScore = (responses.sleep_1 || 0) + (responses.sleep_2 || 0);
+            let sleepStatus = '양호';
+            let sleepClass = 'status-normal';
+            if (sleepScore >= 4) { sleepStatus = '불량'; sleepClass = 'status-danger'; }
+            else if (sleepScore >= 2) { sleepStatus = '주의'; sleepClass = 'status-warning'; }
+            results.push({ label: '수면', score: `${sleepScore}/6`, status: sleepStatus, class: sleepClass });
+
+            // LSNS
+            const lsnsScore = (responses.lsns_1 || 0) + (responses.lsns_2 || 0) + (responses.lsns_3 || 0);
+            let lsnsStatus = '양호';
+            let lsnsClass = 'status-normal';
+            if (lsnsScore <= 5) { lsnsStatus = '고립위험'; lsnsClass = 'status-danger'; }
+            else if (lsnsScore <= 8) { lsnsStatus = '주의'; lsnsClass = 'status-warning'; }
+            results.push({ label: 'LSNS', score: `${lsnsScore}/15`, status: lsnsStatus, class: lsnsClass });
+
+            // 경제
+            const econScore = (responses.econ_1 || 0) + (responses.econ_2 || 0);
+            let econStatus = '양호';
+            let econClass = 'status-normal';
+            if (econScore >= 4) { econStatus = '어려움'; econClass = 'status-danger'; }
+            else if (econScore >= 2) { econStatus = '주의'; econClass = 'status-warning'; }
+            results.push({ label: '경제', score: `${econScore}/5`, status: econStatus, class: econClass });
+
+            // 활동
+            const activityScore = (responses.activity_1 || 0) + (responses.activity_2 || 0) + (responses.activity_3 || 0);
+            let activityStatus = '활발';
+            let activityClass = 'status-normal';
+            if (activityScore <= 1) { activityStatus = '저조'; activityClass = 'status-danger'; }
+            else if (activityScore <= 3) { activityStatus = '보통'; activityClass = 'status-warning'; }
+            results.push({ label: '활동', score: `${activityScore}/7`, status: activityStatus, class: activityClass });
+
+            // MBI
+            let mbiScore = 0;
+            for (let i = 1; i <= 10; i++) {
+                mbiScore += (responses[`mbi_${i}`] || 0);
+            }
+            let mbiStatus = '완전의존';
+            let mbiClass = 'status-danger';
+            if (mbiScore === 100) { mbiStatus = '자립'; mbiClass = 'status-normal'; }
+            else if (mbiScore >= 91) { mbiStatus = '최소의존'; mbiClass = 'status-normal'; }
+            else if (mbiScore >= 75) { mbiStatus = '경도의존'; mbiClass = 'status-warning'; }
+            else if (mbiScore >= 50) { mbiStatus = '중등도'; mbiClass = 'status-warning'; }
+            else if (mbiScore >= 25) { mbiStatus = '중증의존'; mbiClass = 'status-danger'; }
+            results.push({ label: 'MBI', score: `${mbiScore}/100`, status: mbiStatus, class: mbiClass });
+
+            // IADL
+            let iadlScore = 0;
+            for (let i = 1; i <= 8; i++) {
+                iadlScore += (responses[`iadl_${i}`] || 0);
+            }
+            let iadlStatus = '의존적';
+            let iadlClass = 'status-danger';
+            if (iadlScore >= 7) { iadlStatus = '독립적'; iadlClass = 'status-normal'; }
+            else if (iadlScore >= 4) { iadlStatus = '부분의존'; iadlClass = 'status-warning'; }
+            results.push({ label: 'IADL', score: `${iadlScore}/8`, status: iadlStatus, class: iadlClass });
+
+            // 결과 표시
+            const grid = document.getElementById('resultsGrid');
+            grid.innerHTML = results.map(r => `
+                <div class="result-card">
+                    <div class="result-label">${r.label}</div>
+                    <div class="result-score">${r.score}</div>
+                    <span class="result-status ${r.class}">${r.status}</span>
+                </div>
+            `).join('');
+
+            // 점수 저장
+            responses.score_kfrail = kfrailScore;
+            responses.score_mna = mnaScore;
+            responses.score_cci = cciScore;
+            responses.score_gds = gdsScore;
+            responses.score_sleep = sleepScore;
+            responses.score_lsns = lsnsScore;
+            responses.score_econ = econScore;
+            responses.score_activity = activityScore;
+            responses.score_mbi = mbiScore;
+            responses.score_iadl = iadlScore;
+        }
+
+        // 데이터 제출
+        async function submitData() {
+            // 기본정보 수집
+            responses.name = document.getElementById('name').value;
+            responses.birthdate = document.getElementById('birthdate').value;
+            responses.gender = document.getElementById('gender').value;
+            responses.phone = document.getElementById('phone').value;
+            responses.height = document.getElementById('height').value;
+            responses.weight = document.getElementById('weight').value;
+            responses.timestamp = new Date().toISOString();
+
+            // BMI 계산
+            if (responses.height && responses.weight) {
+                const heightM = responses.height / 100;
+                responses.bmi = (responses.weight / (heightM * heightM)).toFixed(1);
+            }
+
+            // 로딩 표시
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(responses)
+                });
+
+                // 성공 처리
+                document.getElementById('loadingOverlay').classList.remove('active');
+                document.querySelectorAll('.assessment-section').forEach(s => s.classList.remove('active'));
+                document.getElementById('successMessage').classList.add('active');
+                document.querySelector('.section-nav').style.display = 'none';
+                document.querySelector('.progress-container').style.display = 'none';
+
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loadingOverlay').classList.remove('active');
+                alert('제출 중 오류가 발생했습니다. 다시 시도해 주세요.');
+            }
+        }
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
